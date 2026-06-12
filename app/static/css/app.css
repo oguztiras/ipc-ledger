@@ -1,0 +1,439 @@
+/* Ledger aesthetic: quiet surfaces, hairline rules, and the numbers as the
+   identity -- tabular figures, right-aligned money columns. One deep
+   ledger-green accent. No webfonts: a tuned system stack keeps the tool
+   fast, offline-friendly, and native-feeling. */
+
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --ink: #20292f;
+  --muted: #5e6a72;
+  --line: #e2e5e3;
+  --line-strong: #c9cfcb;
+  --accent: #1c5e49;        /* ledger green */
+  --accent-soft: #e7f0ec;
+  --danger: #9c3b32;
+  --danger-soft: #f6e9e7;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  line-height: 1.55;
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ---- top bar ------------------------------------------------------- */
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-size: 1.05rem;
+}
+
+.brand span {
+  color: var(--accent);
+  font-weight: 500;
+  margin-left: 0.15rem;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  margin-left: 1.25rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* ---- page ----------------------------------------------------------- */
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 2rem 0 1rem;
+}
+
+h1 { font-size: 1.45rem; margin: 0; font-weight: 650; }
+h2 { font-size: 1.1rem; margin: 1.6rem 0 0.6rem; font-weight: 650; }
+
+.footer {
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2rem;
+}
+
+/* ---- tables: where the ledger look lives ---------------------------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: 0.93rem;
+}
+
+.table th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.table td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover td { background: #fafaf8; }
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* ---- badges, buttons, flashes --------------------------------------- */
+
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.badge-draft { background: #f0eee6; color: #6b6452; }
+.badge-issued { background: var(--accent-soft); color: var(--accent); }
+
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover { filter: brightness(1.08); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.flashes { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+
+.flash {
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.flash-success { background: var(--accent-soft); border-color: #cfe2da; color: #174c3b; }
+.flash-error { background: var(--danger-soft); border-color: #e6cdc9; color: var(--danger); }
+
+/* ---- empty states ---------------------------------------------------- */
+
+.empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 2rem 1.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty p { margin: 0.25rem 0; }
+.empty strong { color: var(--ink); }
+
+/* ---- forms (used from Stage 2 on) ------------------------------------ */
+
+.form { max-width: 560px; }
+
+.field { margin-bottom: 1rem; }
+
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.field input, .field select {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.field input:focus, .field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.field .hint { color: var(--muted); font-size: 0.8rem; margin-top: 0.25rem; }
+
+/* ---- stage 2: detail panels, key-value rows, form errors ------------- */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.panel h2 { margin-top: 0; }
+
+section h2 { margin-top: 1.9rem; }
+
+.kv { margin: 0; }
+
+.kv > div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kv > div:last-child { border-bottom: none; }
+
+.kv dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  align-self: center;
+}
+
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.error { color: var(--danger); font-size: 0.8rem; margin: 0.3rem 0 0; }
+
+input[aria-invalid="true"] { border-color: var(--danger); }
+
+.rowlink { color: inherit; text-decoration: none; }
+.rowlink:hover { color: var(--accent); text-decoration: underline; }
+
+.actions { display: flex; gap: 0.6rem; margin-top: 1.4rem; }
+
+/* ---- stage 3: bill table, section toolbars -------------------------- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 1.9rem;
+}
+
+.section-head h2 { margin: 0; }
+
+.table tfoot td {
+  border-top: 2px solid var(--line-strong);
+  font-weight: 600;
+  background: #fbfbf9;
+}
+
+.table .desc { max-width: 420px; }
+
+.note { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+
+/* ---- stage 5: certificate page, summary block, signatures, print ----- */
+
+.cert-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.05rem;
+  margin-bottom: 0.75rem;
+}
+
+.qty-input {
+  width: 110px;
+  text-align: right;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+.qty-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.qty-input[aria-invalid="true"] { border-color: var(--danger); }
+
+td .sub { font-size: 0.75rem; }
+td .error { display: block; }
+
+.neg { color: var(--danger); }
+
+.badge-overrun { background: #f6ecd9; color: #8a6116; }
+
+.summary { max-width: 480px; margin-left: auto; margin-top: 1rem; }
+.summary td { padding: 0.55rem 0.8rem; }
+
+.net-row td {
+  border-top: 2px solid var(--line-strong);
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+
+.signatures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.sig-line { border-bottom: 1px solid var(--line-strong); height: 2.4rem; }
+.sig-role { font-weight: 600; margin-top: 0.4rem; font-size: 0.85rem; }
+.sig-meta { color: var(--muted); font-size: 0.75rem; }
+
+.btn-danger { background: var(--surface); color: var(--danger); border-color: #d8b7b2; }
+
+.actions form { display: inline; }
+
+.inline-form {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.inline-form label { font-size: 0.85rem; font-weight: 600; }
+
+.inline-form input[type="date"] {
+  padding: 0.4rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* ---- print: the page IS the document --------------------------------- */
+
+@media print {
+  .topbar, .footer, .no-print, .flashes { display: none !important; }
+  body { background: #fff; font-size: 12px; }
+  .container { max-width: 100%; padding: 0; }
+  .panel, .table { border-color: #999; border-radius: 0; }
+  .table th, .table td { border-bottom: 1px solid #bbb; padding: 0.35rem 0.5rem; }
+  .table tfoot td, .net-row td { border-top: 2px solid #444; background: #fff !important; }
+  a { color: inherit; text-decoration: none; }
+  .badge { border: 1px solid #999; background: #fff; color: #333; }
+  .watermark-draft::before {
+    content: "DRAFT";
+    position: fixed;
+    top: 35%;
+    left: 12%;
+    font-size: 110px;
+    letter-spacing: 0.1em;
+    color: rgba(0, 0, 0, 0.08);
+    transform: rotate(-28deg);
+  }
+}
+
+/* ---- stage 6: dashboard stats --------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+  margin: 1.4rem 0 1.6rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+}
+
+.stat-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.2rem;
+}
+
+.stat-sub { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 0.15rem; }
+
+.progress {
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+}
+
+.progress-fill { height: 100%; background: var(--accent); }

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}New project · IPC Ledger{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>New project</h1>
+  </div>
+
+  {# A Jinja macro is a reusable template function: one definition of how a
+     field renders (label, value preservation, error, hint), seven uses. #}
+  {% macro field(name, label, hint=None, placeholder="", required=True) %}
+    <div class="field">
+      <label for="{{ name }}">{{ label }}</label>
+      <input id="{{ name }}" name="{{ name }}" type="text"
+             value="{{ values.get(name, '') }}"
+             placeholder="{{ placeholder }}"
+             {% if required %}required{% endif %}
+             {% if name == 'currency' %}list="currencies" maxlength="3" style="text-transform: uppercase;"{% endif %}
+             {% if errors.get(name) %}aria-invalid="true"{% endif %}>
+      {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+      {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+    </div>
+  {% endmacro %}
+
+  <form method="post" class="form">
+    {{ field("name", "Project name", placeholder="Marina Towers — Package 2") }}
+    {{ field("employer", "Employer", hint="The paying party, as it should appear on the certificate.") }}
+    {{ field("contractor", "Contractor", hint="The party being paid.") }}
+    {{ field("contract_ref", "Contract reference", hint="Optional — e.g. C-2026-014.", required=False) }}
+    {{ field("currency", "Currency", hint="3-letter code: QAR, SAR, AED, TRY …") }}
+    {{ field("contract_value", "Contract value", hint="Numbers only; thousands separators allowed — 48,500,000.00") }}
+    {{ field("retention_pct", "Retention %", hint="Percentage of cumulative work done held on each certificate.") }}
+    {{ field("retention_cap_pct", "Retention cap %", hint="Optional — the limit of retention: it stops accruing at this % of the contract value (e.g. 5). Leave blank for no cap.", required=False) }}
+
+    <datalist id="currencies">
+      <option value="QAR"><option value="SAR"><option value="AED">
+      <option value="TRY"><option value="USD"><option value="EUR">
+      <option value="GBP"><option value="KWD"><option value="BHD"><option value="OMR">
+    </datalist>
+
+    <div class="actions">
+      <button class="btn" type="submit">Create project</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.index') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

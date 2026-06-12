@@ -1,0 +1,20 @@
+item_code,description,unit,contract_qty,unit_rate
+A.01,Site clearance and grubbing,m2,2400,3.25
+A.02,"Excavation in all soils, n.e. 1.5 m deep",m3,1850,18.50
+A.03,Extra over excavation in rock,m3,120,95.00
+A.04,"Backfilling with approved material, compacted",m3,1100,22.75
+A.05,Cart away surplus excavated material,m3,750,14.00
+B.01,"Blinding concrete C15, 75 mm thick",m2,980,32.00
+B.02,Reinforced concrete C40 in foundations,m3,890.250,615.75
+B.03,Reinforced concrete C40 in columns and walls,m3,310.5,685.00
+B.04,Formwork to sides of foundations,m2,1240,48.50
+B.05,"High-yield steel reinforcement, cut, bent and fixed",t,142.6,2850.00
+B.06,Waterproofing membrane to foundations,m2,1050,28.25
+C.01,200 mm hollow concrete blockwork,m2,1620,78.00
+C.02,100 mm solid blockwork partitions,m2,540,62.50
+D.01,"Cement-sand plaster to walls, 20 mm",m2,2160,34.00
+D.02,Two coats emulsion paint to plastered walls,m2,2160,16.50
+D.03,Ceramic floor tiling including screed,m2,480,96.00
+E.01,"Excavate and lay 150 mm uPVC duct, including bedding",m,620,41.25
+E.02,Precast concrete cable trench covers,nr,310,58.00
+E.03,"Chain-link security fencing, 2.4 m high",m,410,112.50

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% set project = cert.project %}
+{% block title %}IPC {{ cert.number }} · {{ project.name }} · IPC Ledger{% endblock %}
+{% block content %}
+<div class="{{ 'watermark-draft' if not cert.is_issued }}">
+
+  <div class="page-head no-print">
+    <div>
+      <h1>Interim Payment Certificate No. {{ cert.number }}</h1>
+      <span class="sub">
+        <a href="{{ url_for('main.project_detail', project_id=project.id) }}">{{ project.name }}</a>
+        · period ending {{ cert.period_ending.strftime("%d %b %Y") }}
+      </span>
+    </div>
+    <div class="actions">
+      {% if cert.is_issued %}
+        <span class="badge badge-issued">Issued</span>
+        <button class="btn btn-secondary" onclick="window.print()">Print / save PDF</button>
+      {% else %}
+        <span class="badge badge-draft">Draft</span>
+        <button class="btn btn-secondary" onclick="window.print()">Print preview</button>
+        <form method="post" action="{{ url_for('certificates.issue_certificate', certificate_id=cert.id) }}">
+          <button class="btn" type="submit"
+                  onclick="return confirm('Issue certificate {{ cert.number }}? The figures will be frozen permanently.');">
+            Issue certificate
+          </button>
+        </form>
+        <form method="post" action="{{ url_for('certificates.discard_certificate', certificate_id=cert.id) }}">
+          <button class="btn btn-danger" type="submit"
+                  onclick="return confirm('Discard this draft certificate?');">
+            Discard
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel cert-head">
+    <div class="cert-title">
+      <strong>Interim Payment Certificate</strong>
+      <span>No. {{ cert.number }}</span>
+    </div>
+    <dl class="kv">
+      <div><dt>Project</dt><dd>{{ project.name }}{% if project.contract_ref %} · {{ project.contract_ref }}{% endif %}</dd></div>
+      <div><dt>Employer</dt><dd>{{ project.employer }}</dd></div>
+      <div><dt>Contractor</dt><dd>{{ project.contractor }}</dd></div>
+      <div><dt>Period ending</dt><dd>{{ cert.period_ending.strftime("%d %B %Y") }}</dd></div>
+      <div><dt>Status</dt>
+        <dd>{% if cert.is_issued %}Issued {{ cert.issued_at.strftime("%d %B %Y") }}{% else %}Draft — not yet issued{% endif %}</dd>
+      </div>
+      <div><dt>Currency</dt><dd>{{ project.currency }}</dd></div>
+    </dl>
+  </section>
+
+  {% if not cert.is_issued %}
+  <form method="post" action="{{ url_for('certificates.save_quantities', certificate_id=cert.id) }}">
+  {% endif %}
+
+    <div class="section-head">
+      <h2>Valuation of work executed</h2>
+      {% if not cert.is_issued %}
+        <button class="btn" type="submit">Save quantities &amp; revalue</button>
+      {% endif %}
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th class="desc">Description</th>
+          <th>Unit</th>
+          <th class="num">Contract qty</th>
+          <th class="num">Rate</th>
+          <th class="num">Cumulative qty</th>
+          <th class="num">This period</th>
+          <th class="num">Cumulative value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lv, line in rows %}
+          <tr>
+            <td>{{ lv.item_code }}{% if lv.overrun %} <span class="badge badge-overrun" title="Measured beyond the contract quantity">over</span>{% endif %}</td>
+            <td class="desc">{{ lv.description }}</td>
+            <td>{{ lv.unit }}</td>
+            <td class="num">{{ lv.contract_qty|qty }}</td>
+            <td class="num">{{ lv.unit_rate|money }}</td>
+            <td class="num">
+              {% if cert.is_issued %}
+                {{ lv.cumulative_qty|qty }}
+                <span class="sub">prev {{ lv.previous_qty|qty }}</span>
+              {% else %}
+                <input class="qty-input" name="qty_{{ line.id }}" inputmode="decimal"
+                       value="{{ entered.get(line.id, lv.cumulative_qty|qty_plain) }}"
+                       {% if errors.get(line.id) %}aria-invalid="true"{% endif %}>
+                <span class="sub">prev {{ lv.previous_qty|qty }}</span>
+                {% if errors.get(line.id) %}<span class="error">{{ errors[line.id] }}</span>{% endif %}
+              {% endif %}
+            </td>
+            <td class="num{{ ' neg' if lv.this_period_value < 0 }}">{{ lv.this_period_value|money }}</td>
+            <td class="num">{{ lv.cumulative_value|money }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="7">Cumulative work done</td>
+          <td class="num">{{ v.cumulative_work_done|money }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+  {% if not cert.is_issued %}
+  </form>
+  {% endif %}
+
+  {# Issued certificates show the FROZEN snapshot; drafts show the live
+     valuation. A test asserts these can never disagree. #}
+  {% if cert.is_issued %}
+    {% set s_work, s_ret, s_due, s_prev, s_net =
+       cert.cumulative_work_done, cert.retention_held, cert.cumulative_due,
+       cert.previous_certified, cert.net_payable %}
+  {% else %}
+    {% set s_work, s_ret, s_due, s_prev, s_net =
+       v.cumulative_work_done, v.retention_held, v.cumulative_due,
+       v.previous_certified, v.net_payable %}
+  {% endif %}
+
+  <table class="table summary">
+    <tbody>
+      <tr><td>Cumulative work done</td><td class="num">{{ project.currency }} {{ s_work|money }}</td></tr>
+      <tr><td>Less retention ({{ project.retention_pct|money }}%{% if v.retention_capped %} — at the limit of retention{% endif %})</td><td class="num">({{ s_ret|money }})</td></tr>
+      <tr><td>Cumulative amount due</td><td class="num">{{ project.currency }} {{ s_due|money }}</td></tr>
+      <tr><td>Less previously certified</td><td class="num">({{ s_prev|money }})</td></tr>
+      <tr class="net-row"><td>Net amount payable this period</td><td class="num">{{ project.currency }} {{ s_net|money }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="signatures">
+    <div class="sig"><div class="sig-line"></div><div class="sig-role">Prepared by</div><div class="sig-meta">Name · Signature · Date</div></div>
+    <div class="sig"><div class="sig-line"></div><div class="sig-role">Checked by</div><div class="sig-meta">Name · Signature · Date</div></div>
+    <div class="sig"><div class="sig-line"></div><div class="sig-role">Approved by</div><div class="sig-meta">Name · Signature · Date</div></div>
+  </div>
+
+</div>
+{% endblock %}

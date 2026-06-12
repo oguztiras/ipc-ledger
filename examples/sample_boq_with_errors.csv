@@ -1,0 +1,8 @@
+item_code,description,unit,contract_qty,unit_rate
+F.01,A perfectly valid row (still not imported),m3,100,25.00
+F.02,Ambiguous decimal comma in the quantity,m3,"12,5",30.00
+F.02,Duplicate of the code above,m2,50,18.00
+F.04,,m2,75,22.00
+F.05,Four decimal places in the quantity,m3,1.2345,40.00
+F.06,Negative rate,nr,10,-5.00
+F.07,Quantity is not a number,m3,abc,15.00

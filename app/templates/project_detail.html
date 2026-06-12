@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · IPC Ledger{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>{{ project.name }}</h1>
+      {% if project.contract_ref %}<span class="sub">{{ project.contract_ref }}</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-label">Contract value</span>
+      <span class="stat-value">{{ project.currency }} {{ project.contract_value|money }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Certified to date</span>
+      <span class="stat-value">{% if project.latest_issued %}{{ project.currency }} {{ project.latest_issued.cumulative_due|money }}{% else %}—{% endif %}</span>
+      <span class="stat-sub">{% if project.latest_issued %}through IPC {{ project.latest_issued.number }}{% else %}nothing issued yet{% endif %}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Retention held</span>
+      <span class="stat-value">{% if project.latest_issued %}{{ project.currency }} {{ project.latest_issued.retention_held|money }}{% else %}—{% endif %}</span>
+      {% if project.retention_cap_amount is not none %}<span class="stat-sub">cap {{ project.currency }} {{ project.retention_cap_amount|money }}</span>{% endif %}
+    </div>
+    <div class="stat">
+      <span class="stat-label">Work complete</span>
+      <span class="stat-value">{% if project.percent_complete is not none %}{{ project.percent_complete }}%{% else %}—{% endif %}</span>
+      {% if project.percent_complete is not none %}
+        <div class="progress"><div class="progress-fill" style="width: {{ [project.percent_complete, 100]|min }}%"></div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Contract particulars</h2>
+    <dl class="kv">
+      <div><dt>Employer</dt><dd>{{ project.employer }}</dd></div>
+      <div><dt>Contractor</dt><dd>{{ project.contractor }}</dd></div>
+      <div><dt>Contract value</dt><dd>{{ project.currency }} {{ project.contract_value|money }}</dd></div>
+      <div><dt>Retention</dt><dd>{{ project.retention_pct|money }}% of cumulative work done{% if project.retention_cap_pct is not none %}, capped at {{ project.retention_cap_pct|money }}% of contract value{% endif %}</dd></div>
+      <div><dt>Created</dt><dd>{{ project.created_at.strftime("%d %b %Y") }}</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Bill of quantities</h2>
+      {% if project.boq_locked %}
+        <span class="badge badge-issued" title="Certificates exist — rates cannot be changed.">Locked</span>
+      {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('main.boq_import_form', project_id=project.id) }}">
+          {{ "Re-import bill" if project.boq_items else "Import bill" }}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if project.boq_items %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th class="desc">Description</th>
+            <th>Unit</th>
+            <th class="num">Contract qty</th>
+            <th class="num">Rate</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in project.boq_items %}
+            <tr>
+              <td>{{ item.item_code }}</td>
+              <td class="desc">{{ item.description }}</td>
+              <td>{{ item.unit }}</td>
+              <td class="num">{{ item.contract_qty|qty }}</td>
+              <td class="num">{{ item.unit_rate|money }}</td>
+              <td class="num">{{ item.contract_amount|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">Bill total</td>
+            <td class="num">{{ project.currency }} {{ project.boq_total|money }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      {% set diff = project.boq_total - project.contract_value %}
+      {% if diff != 0 %}
+        <p class="note">Bill casts to {{ project.currency }} {{ project.boq_total|money }};
+          contract value is {{ project.currency }} {{ project.contract_value|money }}
+          (difference {{ project.currency }} {{ diff|money }}).</p>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <p><strong>No bill imported.</strong></p>
+        <p>Upload the priced bill as CSV or Excel — every certificate measures against it.</p>
+        <p><a class="btn" href="{{ url_for('main.boq_import_form', project_id=project.id) }}">Import bill</a></p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Certificates</h2>
+    </div>
+
+    {% if project.certificates %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Period ending</th>
+            <th>Status</th>
+            <th class="num">Work done</th>
+            <th class="num">Cumulative due</th>
+            <th class="num">Net payable</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in project.certificates %}
+            <tr>
+              <td>{{ c.number }}</td>
+              <td>{{ c.period_ending.strftime("%d %b %Y") }}</td>
+              <td><span class="badge badge-{{ c.status }}">{{ c.status }}</span></td>
+              <td class="num">{{ c.cumulative_work_done|money if c.is_issued else "—" }}</td>
+              <td class="num">{{ c.cumulative_due|money if c.is_issued else "—" }}</td>
+              <td class="num">{{ c.net_payable|money if c.is_issued else "—" }}</td>
+              <td><a class="rowlink" href="{{ url_for('certificates.view_certificate', certificate_id=c.id) }}">Open →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    {% if project.draft_certificate %}
+      <p class="note">Certificate {{ project.draft_certificate.number }} is a draft — issue or discard it before starting the next period.</p>
+    {% elif project.boq_items %}
+      <form method="post" action="{{ url_for('certificates.create_certificate', project_id=project.id) }}" class="inline-form">
+        <label for="period_ending">Period ending</label>
+        <input type="date" id="period_ending" name="period_ending" required>
+        <button class="btn" type="submit">Create draft certificate</button>
+      </form>
+    {% else %}
+      <div class="empty">
+        <p><strong>No certificates yet.</strong></p>
+        <p>Import the bill first — certificates measure against it.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

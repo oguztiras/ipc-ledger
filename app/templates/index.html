@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Projects · IPC Ledger{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>Projects</h1>
+    <a class="btn" href="{{ url_for('main.new_project') }}">New project</a>
+  </div>
+
+  {% if projects %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Employer</th>
+          <th class="num">Contract value</th>
+          <th class="num">Retention</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+          <tr>
+            <td>
+              <a class="rowlink" href="{{ url_for('main.project_detail', project_id=p.id) }}"><strong>{{ p.name }}</strong></a>
+              {% if p.contract_ref %}<span class="sub">{{ p.contract_ref }}</span>{% endif %}
+            </td>
+            <td>{{ p.employer }}</td>
+            <td class="num">{{ p.currency }} {{ p.contract_value|money }}</td>
+            <td class="num">{{ p.retention_pct|money }}%</td>
+            <td>{{ p.created_at.strftime("%d %b %Y") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty">
+      <p><strong>No projects yet.</strong></p>
+      <p>A project holds the contract parameters that govern every certificate it issues.</p>
+      <p><a class="btn" href="{{ url_for('main.new_project') }}">Create the first project</a></p>
+    </div>
+  {% endif %}
+{% endblock %}

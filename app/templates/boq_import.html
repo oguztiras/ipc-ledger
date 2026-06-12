@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Import bill · {{ project.name }} · IPC Ledger{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Import bill of quantities</h1>
+      <span class="sub">{{ project.name }}</span>
+    </div>
+  </div>
+
+  {% if problems %}
+    <div class="flash flash-error">Nothing was imported — fix the problems below and upload again.</div>
+    <table class="table" style="margin-bottom: 1.5rem;">
+      <thead><tr><th style="width: 90px;">Row</th><th>Problem</th></tr></thead>
+      <tbody>
+        {% for p in problems[:40] %}
+          <tr><td class="num">{{ p.row if p.row else "file" }}</td><td>{{ p.message }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if problems|length > 40 %}<p class="hint">…and {{ problems|length - 40 }} more.</p>{% endif %}
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="form">
+    <div class="field">
+      <label for="boq_file">Bill file (.csv or .xlsx)</label>
+      <input type="file" id="boq_file" name="boq_file" accept=".csv,.xlsx" required>
+      <p class="hint">
+        Required columns: item_code, description, unit, contract_qty, unit_rate —
+        header names are matched flexibly (“Qty”, “Rate”, “UOM” all work).
+        Extra columns such as Amount are ignored: amounts are recomputed from
+        qty × rate. Max 5&nbsp;MB.
+      </p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">{{ "Re-import (replaces current bill)" if project.boq_items else "Import bill" }}</button>
+      <a class="btn btn-secondary" href="{{ url_for('main.project_detail', project_id=project.id) }}">Cancel</a>
+    </div>
+    <p class="hint"><a href="{{ url_for('main.boq_template') }}">Download a template CSV</a> with the expected layout.</p>
+  </form>
+{% endblock %}
